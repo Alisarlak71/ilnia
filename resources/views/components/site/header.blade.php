@@ -8,6 +8,7 @@
     $links = [
         ['route' => 'home', 'label' => __('site.nav_home'), 'active' => request()->routeIs('home')],
         ['route' => 'products.index', 'label' => __('site.nav_products'), 'active' => request()->routeIs('products.*')],
+        ['route' => 'blog.index', 'label' => __('blog.nav'), 'active' => request()->routeIs('blog.*')],
     ];
 
     $freeOver = app(\App\Services\ShippingCalculator::class)->defaultMethod()?->free_over_weight_grams;

@@ -25,6 +25,7 @@ class SecurityCheckCommand extends Command
 
     public function handle(): int
     {
+        $this->failures = 0;
         $this->line('بررسی تنظیمات امنیتی ایلنیا');
         $this->newLine();
 
@@ -34,15 +35,7 @@ class SecurityCheckCommand extends Command
         $this->check(str_starts_with((string) config('app.url'), 'https://'), 'APP_URL با https', 'APP_URL باید با https:// شروع شود (نشانی واقعی سایت).');
         $this->check((bool) config('session.secure'), 'SESSION_SECURE_COOKIE=true', 'SESSION_SECURE_COOKIE=true بگذارید تا کوکی ورود فقط روی HTTPS فرستاده شود.');
 
-        if (config('services.sms.driver') === 'screen') {
-            $this->check(false, '', 'SMS_DRIVER=screen است: کد ورود روی صفحه نمایش داده می‌شود و هر کسی با هر شماره‌ای وارد می‌شود. قبل از پذیرفتن مشتری واقعی، کاوه‌نگار را فعال کنید.');
-        }
-
-        $this->check(
-            config('services.sms.driver') === 'kavenegar' && filled(config('services.kavenegar.api_key')),
-            'پیامک: کاوه‌نگار',
-            'SMS_DRIVER باید kavenegar و KAVENEGAR_API_KEY پر باشد؛ وگرنه کد ورود به مشتری نمی‌رسد.',
-        );
+        $this->checkSms();
 
         if (filled(config('services.zarinpal.merchant_id'))) {
             $this->check(! config('services.zarinpal.sandbox'), 'زرین‌پال: حالت واقعی', 'ZARINPAL_SANDBOX باید false باشد؛ در حالت sandbox پول واقعی دریافت نمی‌شود.');
@@ -72,6 +65,43 @@ class SecurityCheckCommand extends Command
         $this->info('همهٔ موارد ضروری درست است.');
 
         return self::SUCCESS;
+    }
+
+    private function checkSms(): void
+    {
+        switch (config('services.sms.driver')) {
+            case 'screen':
+                $this->check(false, '', 'SMS_DRIVER=screen است: کد ورود روی صفحه نمایش داده می‌شود. قبل از پذیرفتن مشتری واقعی، کاوه‌نگار یا ملی پیامک را فعال کنید.');
+                break;
+
+            case 'kavenegar':
+                $this->check(filled(config('services.kavenegar.api_key')), 'پیامک: کاوه‌نگار', 'برای کاوه‌نگار، KAVENEGAR_API_KEY را تنظیم کنید.');
+                break;
+
+            case 'melipayamak':
+                $positiveId = ['options' => ['min_range' => 1]];
+                $this->check(
+                    filled(config('services.melipayamak.username')) && filled(config('services.melipayamak.api_key')),
+                    'پیامک: ملی پیامک',
+                    'برای ملی پیامک، MELIPAYAMAK_USERNAME و MELIPAYAMAK_API_KEY را تنظیم کنید.',
+                );
+                $this->check(
+                    filter_var(config('services.melipayamak.otp_body_id'), FILTER_VALIDATE_INT, $positiveId) !== false,
+                    'ملی پیامک: الگوی ورود',
+                    'MELIPAYAMAK_OTP_BODY_ID باید شناسهٔ عددی الگوی ورود باشد.',
+                );
+                if (filled(config('services.zarinpal.merchant_id'))) {
+                    $this->check(
+                        filter_var(config('services.melipayamak.order_body_id'), FILTER_VALIDATE_INT, $positiveId) !== false,
+                        'ملی پیامک: الگوی سفارش',
+                        'MELIPAYAMAK_ORDER_BODY_ID باید شناسهٔ عددی الگوی سفارش باشد.',
+                    );
+                }
+                break;
+
+            default:
+                $this->check(false, '', 'برای ارسال پیامک واقعی، SMS_DRIVER را روی kavenegar یا melipayamak بگذارید.');
+        }
     }
 
     private function check(bool $ok, string $label, string $fix): void

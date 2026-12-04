@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\IntegerInput;
+use App\Models\BlogPost;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -62,6 +63,16 @@ class ProductForm
                             ->placeholder('مثلاً دور از نور مستقیم آفتاب و در دمای اتاق نگهداری شود.')
                             ->rows(3)
                             ->columnSpanFull(),
+                    ]),
+
+                Section::make(__('shop.related_article_section'))
+                    ->schema([
+                        Select::make('blog_post_id')
+                            ->label(__('shop.related_article'))
+                            ->helperText(__('shop.related_article_hint'))
+                            ->relationship('blogPost', 'title')
+                            ->searchable()
+                            ->exists(BlogPost::class, 'id'),
                     ]),
 
                 Section::make('وزن‌ها، قیمت و موجودی')

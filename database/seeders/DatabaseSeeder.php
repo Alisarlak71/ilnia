@@ -9,14 +9,14 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * All environments: structural data only (the «پست» shipping method and the content-page drafts).
+     * All environments: default shipping method and editable content pages.
      * Real products, prices and the admin user are created from the admin panel /
      * `php artisan ilnia:make-admin`, never with fake data.
      */
     public function run(): void
     {
         $this->call(ShippingMethodSeeder::class);
-        $this->call(PageSeeder::class); // unpublished drafts; never overwrites panel edits
+        $this->call(PageSeeder::class);
 
         // Sample catalog («نمونه») — local development only.
         if (app()->environment('local')) {

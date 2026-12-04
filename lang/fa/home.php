@@ -24,10 +24,10 @@ return [
     // Shop services strip under the hero: facts that are true today only (no gateway/payment claims yet).
     'services_title' => 'خرید از ایلنیا',
     'services' => [
-        'post' => ['title' => 'ارسال با پست', 'text' => 'هزینهٔ ارسال پیش از پرداخت روشن است'],
-        'free' => ['title' => 'ارسال رایگان', 'text' => 'برای سفارش‌های :weight کیلوگرم و بیشتر'],
+        'login' => ['title' => 'خرید آسان', 'text' => 'ورود فقط با شمارهٔ موبایل'],
+        'post' => ['title' => 'ارسال پستی', 'text' => 'هزینهٔ ارسال پیش از پرداخت روشن است'],
         'weight' => ['title' => 'وزن دلخواه', 'text' => 'هر محصول را در وزن دلخواهتان بخرید'],
-        'login' => ['title' => 'خرید ساده', 'text' => 'ورود فقط با شمارهٔ موبایل'],
+        'details' => ['title' => 'اطلاعات شفاف', 'text' => 'وزن، قیمت و توضیحات در صفحهٔ محصول'],
     ],
     'categories_title' => 'دسته‌بندی‌ها',
     'categories_subtitle' => 'محصول مورد نظرتان را از دستهٔ خودش پیدا کنید',

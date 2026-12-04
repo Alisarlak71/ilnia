@@ -110,6 +110,14 @@
                     </section>
                 @endif
             @endforeach
+
+            @if ($product->blogPost)
+                <a href="{{ route('blog.show', $product->blogPost->slug) }}"
+                   class="inline-flex min-h-11 max-w-full items-center gap-2 rounded-btn border border-line bg-paper px-4 py-2 text-sm font-bold text-ink shadow-xs transition duration-200 hover:border-gold-deep hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-cream">
+                    {{ __('shop.related_article_link') }}
+                    <span class="shrink-0" aria-hidden="true">←</span>
+                </a>
+            @endif
         </div>
     </div>
 </x-layouts.app>

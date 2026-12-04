@@ -87,6 +87,8 @@
 
     <x-site.bottom-nav />
 
-    <x-site.support-button />
+    @unless (request()->routeIs('pages.contact'))
+        <x-site.support-button />
+    @endunless
 </body>
 </html>

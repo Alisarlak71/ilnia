@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'slug', 'short_description', 'description', 'story', 'storage_instructions', 'is_active'])]
+#[Fillable(['category_id', 'blog_post_id', 'name', 'slug', 'short_description', 'description', 'story', 'storage_instructions', 'is_active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -41,6 +41,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** @return BelongsTo<BlogPost, $this> */
+    public function blogPost(): BelongsTo
+    {
+        return $this->belongsTo(BlogPost::class);
     }
 
     /** @return HasMany<ProductImage, $this> */

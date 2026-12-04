@@ -66,6 +66,15 @@
         color: var(--color-muted);
     }
     .page-content hr { border-color: var(--color-line); }
+
+    .contact-notes a {
+        color: var(--color-ink);
+        font-weight: 700;
+        transition: color .2s ease;
+    }
+
+    .contact-notes a:hover { color: var(--color-muted); }
+    .contact-notes a:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
 }
 
 /* Category tiles: a faint gold honeycomb (hexagons, the shape of the logo frame) on the dark tile. */

@@ -59,30 +59,17 @@
     </section>
 
     {{-- Services strip: overlaps the foot of the hero like a shop's info bar. True facts only. --}}
-    @php
-        $freeOver = $shippingMethod?->free_over_weight_grams;
-        $services = array_filter([
-            'post' => __('home.services.post'),
-            'free' => $freeOver ? ['title' => __('home.services.free.title'), 'text' => __('home.services.free.text', ['weight' => \App\Support\Weight::kg($freeOver)])] : null,
-            'weight' => __('home.services.weight'),
-            'login' => __('home.services.login'),
-        ]);
-    @endphp
     <section class="relative z-10 mx-auto -mt-8 max-w-6xl px-4" aria-label="{{ __('home.services_title') }}">
-        <ul @class([
-            'grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line shadow-[0_18px_40px_-24px_rgba(30,26,22,0.45)]',
-            'lg:grid-cols-4' => count($services) === 4,
-            'lg:grid-cols-3' => count($services) === 3,
-        ])>
-            @foreach ($services as $key => $service)
-                <li @class(['flex items-center gap-3 bg-paper p-3.5 sm:p-5', 'col-span-2 lg:col-span-1' => count($services) === 3 && $loop->last])>
+        <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line shadow-[0_18px_40px_-24px_rgba(30,26,22,0.45)] lg:grid-cols-4">
+            @foreach (__('home.services') as $key => $service)
+                <li class="flex flex-col items-start gap-2 bg-paper p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-5">
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-gold-deep sm:size-11" aria-hidden="true">
                         @switch($key)
                             @case('post')
                                 <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
                                 @break
-                            @case('free')
-                                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8M2.5 7.5h19V12h-19zM12 20V7.5"/><path d="M12 7.5C10.5 4 7 4 7 6s3 1.5 5 1.5zM12 7.5C13.5 4 17 4 17 6s-3 1.5-5 1.5z"/></svg>
+                            @case('details')
+                                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.75h8.5L19 8.25v12H6zM14 4v5h5M9 12h7M9 15h7"/></svg>
                                 @break
                             @case('weight')
                                 <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/></svg>
@@ -92,7 +79,7 @@
                         @endswitch
                     </span>
                     <span class="min-w-0">
-                        <span class="block text-sm font-extrabold sm:text-base">{{ $service['title'] }}</span>
+                        <span class="block text-sm font-extrabold leading-snug sm:text-base">{{ $service['title'] }}</span>
                         <span class="block text-xs leading-5 text-muted sm:leading-6">{{ $service['text'] }}</span>
                     </span>
                 </li>

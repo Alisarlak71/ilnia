@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Providers\AppServiceProvider;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -64,7 +65,7 @@ class SecurityTest extends TestCase
 
     public function test_trusted_proxy_gives_real_visitor_ip(): void
     {
-        Route::get('/__ip', fn (\Illuminate\Http\Request $request) => $request->ip())->middleware('web');
+        Route::get('/__ip', fn (Request $request) => $request->ip())->middleware('web');
 
         // No proxy configured: the forwarded header is ignored (cannot be spoofed).
         $this->get('/__ip', ['X-Forwarded-For' => '5.6.7.8'])->assertSee('127.0.0.1');
@@ -119,6 +120,34 @@ class SecurityTest extends TestCase
             ->expectsOutputToContain('همهٔ موارد ضروری درست است.')
             ->doesntExpectOutputToContain('test-key')
             ->assertSuccessful();
+    }
+
+    public function test_security_check_accepts_melipayamak_and_checks_the_order_pattern_for_paid_orders(): void
+    {
+        $this->app['env'] = 'production';
+        config([
+            'app.debug' => false, 'app.url' => 'https://ilnia.ir', 'session.secure' => true,
+            'services.sms.driver' => 'melipayamak',
+            'services.melipayamak.username' => 'test-user',
+            'services.melipayamak.api_key' => 'test-melipayamak-key',
+            'services.melipayamak.otp_body_id' => '101',
+            'services.zarinpal.merchant_id' => null,
+            'services.zarinpal.sandbox' => false,
+        ]);
+        User::factory()->admin()->create();
+
+        $this->artisan('ilnia:security-check')
+            ->expectsOutputToContain('ملی پیامک: الگوی ورود')
+            ->doesntExpectOutputToContain('test-melipayamak-key')
+            ->assertSuccessful();
+
+        config(['services.zarinpal.merchant_id' => 'test-merchant']);
+        $this->artisan('ilnia:security-check')
+            ->expectsOutputToContain('MELIPAYAMAK_ORDER_BODY_ID')
+            ->assertFailed();
+
+        config(['services.melipayamak.order_body_id' => 102]);
+        $this->artisan('ilnia:security-check')->assertSuccessful();
     }
 
     public function test_security_check_flags_sandbox_with_real_merchant(): void

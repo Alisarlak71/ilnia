@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -81,13 +80,12 @@ class SeoTest extends TestCase
         $this->seed(PageSeeder::class);
 
         $this->actingAs(User::factory()->admin()->create())
-            ->get('/about')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->get('/shipping')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 
     public function test_sitemap_lists_only_public_pages(): void
     {
         $this->seed(PageSeeder::class);
-        Page::where('slug', 'contact')->update(['is_published' => true]);
         $active = $this->product();
         $hidden = Product::factory()->for($active->category)->create(['slug' => 'hidden-honey', 'is_active' => false]);
 
@@ -104,7 +102,9 @@ class SeoTest extends TestCase
         $this->assertContains(route('products.show', $active), $locs);
         $this->assertContains(route('pages.contact'), $locs);
         $this->assertNotContains(route('products.show', $hidden), $locs);
-        $this->assertNotContains(route('pages.about'), $locs);
+        $this->assertContains(route('pages.about'), $locs);
+        $this->assertContains(route('pages.terms'), $locs);
+        $this->assertNotContains(route('pages.shipping'), $locs);
     }
 
     public function test_robots_blocks_everything_outside_production(): void

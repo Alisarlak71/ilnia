@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Livewire\ProductPurchase;
+use App\Models\BlogCategory;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -74,6 +76,36 @@ class ProductPageTest extends TestCase
             ->assertDontSee('شرایط نگهداری');
     }
 
+    public function test_product_links_only_to_a_published_related_blog_post(): void
+    {
+        $category = BlogCategory::create(['name' => 'عسل', 'slug' => 'honey']);
+        $post = $category->posts()->create([
+            'title' => 'آشنایی با عسل',
+            'slug' => 'آشنایی-با-عسل',
+            'body' => 'متن مطلب',
+        ]);
+        $product = $this->honey();
+        $url = route('products.show', $product);
+        $label = __('shop.related_article_link');
+
+        $this->get($url)->assertOk()->assertDontSee($label);
+
+        $product->blogPost()->associate($post)->save();
+        $this->get($url)->assertOk()->assertDontSee($label);
+
+        $post->update(['published_at' => now()->addHour()]);
+        $this->get($url)->assertOk()->assertDontSee($label);
+
+        $post->update(['published_at' => now()->subMinute()]);
+        $this->get($url)->assertOk()
+            ->assertSee($label)
+            ->assertSee('href="'.route('blog.show', $post->slug).'"', false);
+
+        $post->delete();
+        $this->assertNull($product->refresh()->blog_post_id);
+        $this->get($url)->assertOk()->assertDontSee($label);
+    }
+
     public function test_placeholder_without_images_and_gallery_with_images(): void
     {
         $product = $this->honey();
@@ -132,7 +164,7 @@ class ProductPageTest extends TestCase
         $product = $this->honey();
         ProductVariant::factory()->for($product)->create();
 
-        $this->expectException(\Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException::class);
+        $this->expectException(CannotUpdateLockedPropertyException::class);
 
         Livewire::test(ProductPurchase::class, ['product' => $product])
             ->set('productId', Product::factory()->create()->id);

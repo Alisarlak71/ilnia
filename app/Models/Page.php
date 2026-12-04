@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  * A fixed content page (about / contact / terms / shipping). The set of pages is fixed in code
  * (SLUGS, routes); only title, body and visibility are edited in the panel.
  */
-#[Fillable(['slug', 'title', 'body', 'meta_description', 'is_published'])]
+#[Fillable(['slug', 'title', 'body', 'meta_description', 'is_published', 'contact_details'])]
 class Page extends Model
 {
     /** slug => route name */
@@ -31,6 +31,7 @@ class Page extends Model
     {
         return [
             'is_published' => 'boolean',
+            'contact_details' => 'array',
         ];
     }
 

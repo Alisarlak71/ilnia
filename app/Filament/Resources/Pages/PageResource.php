@@ -5,12 +5,15 @@ namespace App\Filament\Resources\Pages;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Models\Page;
+use App\Support\ContactChannels;
+use App\Support\Jalali;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\MarkdownEditor;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -61,6 +64,43 @@ class PageResource extends Resource
                             ->label('منتشر شود')
                             ->helperText('تا روشن نشود، صفحه در سایت دیده نمی‌شود و لینکش در فوتر نمی‌آید. اول جاهای [ ] را پر کنید.'),
                     ]),
+                Section::make(__('contact.admin_details'))
+                    ->visible(fn (?Page $record): bool => $record?->slug === 'contact')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('contact_details.phone')
+                            ->label(__('contact.phone'))
+                            ->type('tel')->maxLength(32)
+                            ->helperText(__('contact.admin_phone_hint'))
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                $number = is_string($value) ? ContactChannels::phone($value) : null;
+                                if ($number === null) {
+                                    $fail(__('contact.invalid_phone'));
+                                }
+                            })
+                            ->dehydrateStateUsing(fn (?string $state) => ContactChannels::phone($state)),
+                        TextInput::make('contact_details.whatsapp')
+                            ->label(__('contact.whatsapp'))
+                            ->type('tel')->maxLength(32)
+                            ->helperText(__('contact.admin_whatsapp_hint'))
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                $number = is_string($value) ? ContactChannels::whatsapp($value) : null;
+                                if ($number === null) {
+                                    $fail(__('contact.invalid_mobile'));
+                                }
+                            })
+                            ->dehydrateStateUsing(fn (?string $state) => ContactChannels::whatsapp($state)),
+                        ...array_map(
+                            fn (string $network) => TextInput::make('contact_details.'.$network)
+                                ->label(__('site.social_'.$network))
+                                ->helperText(__('contact.admin_social_hint'))
+                                ->maxLength(65)
+                                ->regex('/^@?[a-zA-Z0-9._]{1,64}$/D')
+                                ->validationMessages(['regex' => __('contact.invalid_handle')])
+                                ->dehydrateStateUsing(fn (?string $state) => filled($state) ? ltrim($state, '@') : null),
+                            ['instagram', 'telegram', 'bale'],
+                        ),
+                    ]),
             ]);
     }
 
@@ -73,7 +113,7 @@ class PageResource extends Resource
                     ->formatStateUsing(fn (string $state) => '/'.$state),
                 IconColumn::make('is_published')->label('منتشرشده')->boolean(),
                 TextColumn::make('updated_at')->label('آخرین ویرایش')
-                    ->formatStateUsing(fn ($state) => \App\Support\Jalali::dateTime($state)),
+                    ->formatStateUsing(fn ($state) => Jalali::dateTime($state)),
             ])
             ->recordActions([
                 EditAction::make(),

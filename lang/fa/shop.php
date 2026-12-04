@@ -22,6 +22,10 @@ return [
     'description' => 'توضیحات',
     'story' => 'از کجا می‌آید؟',
     'storage' => 'شرایط نگهداری',
+    'related_article_section' => 'دربارهٔ محصول',
+    'related_article' => 'مطلب مرتبط از بلاگ',
+    'related_article_hint' => 'اختیاری است. لینک پس از انتشار مطلب در صفحهٔ محصول دیده می‌شود.',
+    'related_article_link' => 'دربارهٔ محصول بیشتر بدانید',
     'breadcrumb' => 'مسیر صفحه',
     'gallery_thumb' => 'نمایش عکس :number',
 

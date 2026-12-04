@@ -4,12 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Services\ShippingCalculator;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(ShippingCalculator $shipping): View
+    public function __invoke(): View
     {
         $products = Product::active()
             ->with(['variants', 'images'])
@@ -27,8 +26,6 @@ class HomeController extends Controller
         return view('home', [
             'products' => $products,
             'categories' => $categories,
-            // The hero's free-shipping line comes from the panel's shipping settings.
-            'shippingMethod' => $shipping->defaultMethod(),
         ]);
     }
 }

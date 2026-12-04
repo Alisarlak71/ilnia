@@ -8,6 +8,7 @@ use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Models\BlogCategory;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -174,6 +175,32 @@ class CatalogAdminTest extends TestCase
         $products = Product::factory()->count(3)->create();
 
         Livewire::test(ListProducts::class)->assertCanSeeTableRecords($products);
+    }
+
+    public function test_admin_can_link_and_remove_a_blog_post_in_the_product_form(): void
+    {
+        $category = BlogCategory::create(['name' => 'عسل', 'slug' => 'honey']);
+        $post = $category->posts()->create(['title' => 'آشنایی با عسل', 'slug' => 'about-honey', 'body' => 'متن']);
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm([
+                'name' => 'عسل',
+                'category_id' => Category::factory()->create()->id,
+                'blog_post_id' => $post->id,
+                'variants' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $product = Product::firstOrFail();
+        $this->assertSame($post->id, $product->blog_post_id);
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['blog_post_id' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($product->refresh()->blog_post_id);
     }
 
     public function test_deleting_image_removes_its_file(): void

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
@@ -19,6 +21,7 @@ class SeoController extends Controller
         $urls = collect([
             ['loc' => route('home'), 'lastmod' => null],
             ['loc' => route('products.index'), 'lastmod' => Product::active()->max('updated_at')],
+            ['loc' => route('blog.index'), 'lastmod' => BlogPost::published()->max('updated_at')],
         ]);
 
         Category::query()
@@ -38,6 +41,18 @@ class SeoController extends Controller
 
         Page::published()->get()
             ->each(fn (Page $page) => $urls->push(['loc' => $page->url(), 'lastmod' => $page->updated_at]));
+
+        BlogCategory::whereHas('posts', fn ($query) => $query->published())->get(['slug'])
+            ->each(fn (BlogCategory $category) => $urls->push([
+                'loc' => route('blog.category', $category->slug),
+                'lastmod' => null,
+            ]));
+
+        BlogPost::published()->get(['slug', 'updated_at'])
+            ->each(fn (BlogPost $post) => $urls->push([
+                'loc' => route('blog.show', $post->slug),
+                'lastmod' => $post->updated_at,
+            ]));
 
         return response()
             ->view('seo.sitemap', ['urls' => $urls])

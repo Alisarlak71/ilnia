@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Services\ShippingCalculator;
+use App\Support\ContactChannels;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -19,6 +20,20 @@ class PageController extends Controller
         $isAdmin = $request->user()?->is_admin === true;
 
         abort_unless($page->is_published || $isAdmin, 404);
+
+        if ($slug === 'contact') {
+            $details = $page->contact_details ?? [];
+            $phone = ContactChannels::phone($details['phone'] ?? null);
+            $whatsapp = ContactChannels::whatsapp($details['whatsapp'] ?? null)
+                ?? ContactChannels::whatsapp(config('shop.support.whatsapp'));
+
+            return view('pages.contact', [
+                'page' => $page,
+                'phone' => $phone,
+                'whatsappUrl' => $whatsapp ? 'https://wa.me/98'.substr($whatsapp, 1) : null,
+                'social' => ContactChannels::social($details),
+            ]);
+        }
 
         return view('pages.show', [
             'page' => $page,

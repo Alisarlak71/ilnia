@@ -36,8 +36,7 @@ return [
     ],
 
     /*
-    | SMS (Ilnia). Driver: "log" in development (nothing is sent, the text goes to
-    | storage/logs), "kavenegar" in production. The API key lives only in .env.
+    | SMS (Ilnia). "log" is for development. Live drivers use credentials from .env.
     */
     'sms' => [
         'driver' => env('SMS_DRIVER', 'log'),
@@ -51,6 +50,12 @@ return [
         'timeout' => 10,
     ],
 
+    'melipayamak' => [
+        'username' => env('MELIPAYAMAK_USERNAME'),
+        'api_key' => env('MELIPAYAMAK_API_KEY'),
+        'otp_body_id' => env('MELIPAYAMAK_OTP_BODY_ID'),
+        'order_body_id' => env('MELIPAYAMAK_ORDER_BODY_ID'),
+    ],
 
     /*
     | Zarinpal payment gateway (REST v4). Empty merchant id = online payment disabled.
